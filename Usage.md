@@ -17,10 +17,25 @@ To install as a standalone mobile app on Android/Chrome:
 
 GenX71 AutoVJ uploads videos to TikTok Studio using Playwright with your browser session cookies.
 
-1. Log into [TikTok](https://www.tiktok.com) in your desktop browser.
-2. Export your TikTok cookies as JSON (for example, using a cookie exporter browser extension — ensure `sessionid` is present).
-3. In the GenX71 AutoVJ Studio UI, open **Settings / Cookies**, paste the JSON array, and save.
-4. Check the **Cookie Health** indicator on the dashboard to confirm `healthy: true`.
+### Which Cookies to Export
+- **Recommended:** Export **all cookies for `tiktok.com`** while logged into `https://www.tiktok.com`.
+  - Supporting cookies such as `sid_tt`, `uid_tt`, `ttwid`, and `msToken` help keep your session valid and avoid extra security checks.
+- **Required minimum:** At least **`sessionid`** (or **`sessionid_ss`**) must be present — the health check specifically verifies one of these tokens.
+
+### How to Export & Paste Them
+
+**Option A: Browser Extension (Recommended)**
+1. Log into [TikTok](https://www.tiktok.com) in Chrome, Edge, or Firefox.
+2. Open a cookie extension such as **Cookie-Editor** or **EditThisCookie** on `https://www.tiktok.com`.
+3. Click **Export** → **Export as JSON** (copies a JSON array `[{ "name": "...", "value": "..." }, ...]`).
+4. In the GenX71 AutoVJ Studio UI, open **Settings / Cookies**, paste the JSON array, and save.
+
+**Option B: Raw Cookie Header String (DevTools)**
+1. Open `https://www.tiktok.com` → **F12 (DevTools)** → **Network** tab → click any request to `tiktok.com`.
+2. Copy the `cookie:` request header value (`sessionid=...; ttwid=...; msToken=...`).
+3. Paste that string directly into **Settings / Cookies** and save (the backend automatically parses `key=value; ...` strings for `.tiktok.com`).
+
+Check the **Cookie Health** indicator on the dashboard to confirm `healthy: true`.
 
 > **Tip:** Keep **Auto Publish** (`auto_publish`) set to `false` initially so uploads land in your **TikTok Drafts** for review before switching to direct publishing.
 
