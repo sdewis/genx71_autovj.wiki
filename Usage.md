@@ -49,6 +49,9 @@ From the Studio UI (or `POST /api/generate`), you can:
   - `vinyl` — Spinning 12" vinyl record + sleeve cover
   - `cd` — 3D CD Jewel Case with glossy reflection
   - `retro` — Glassmorphic Audiophile Card with progress bar
+  - **Era Appropriate** checkbox (`era_appropriate: true`) — Automatically chooses the template based on the track's release year:
+    - **1988+ (CD era):** selects `cd` (3D CD Jewel Case)
+    - **Pre-1988 (Vinyl era):** 75% chance of `vinyl` and 25% chance of `retro` (Audiophile Card)
 - **Force Wildcard:** Override the default 25% wildcard chance to pick a Top 21–40 hidden gem.
 - **Publish or Render Only:** Preview the rendered 1080×1920 MP4 directly in the UI (`/output/<filename>.mp4`) before posting to TikTok.
 
@@ -61,6 +64,8 @@ The background `APScheduler` daemon runs automatically inside the server/contain
 - **`daily_post_times`**: Comma-separated `HH:MM` times (default: `12:30,19:15`, evaluated in the container's `TZ`).
 - **`jitter_minutes`**: Gaussian random offset (`±N` minutes, default `30`) added to each scheduled slot to avoid bot-like posting intervals.
 - **`wildcard_chance`**: Percentage chance (`0–100`, default `25`) of picking a Top 21–40 Wildcard track.
+- **`default_template`**: Default visual template (`vinyl`, `cd`, or `retro`).
+- **`era_appropriate_template`**: `true` / `false` (default `false`) — When enabled, scheduled runs automatically pick `cd` for 1988+ tracks and `vinyl` (75%) or `retro` audiophile (25%) for pre-1988 tracks.
 - **`watermark_opacity`**: Opacity of the **Seany GenX** watermark (`0.40` default).
 
 ---
