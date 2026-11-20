@@ -22,22 +22,22 @@ GenX71 AutoVJ uploads videos to TikTok Studio using Playwright with your browser
   - Supporting cookies such as `sid_tt`, `uid_tt`, `ttwid`, and `msToken` help keep your session valid and avoid extra security checks.
 - **Required minimum:** At least **`sessionid`** (or **`sessionid_ss`**) must be present — the health check specifically verifies one of these tokens.
 
-### How to Export & Paste Them
+### How to Import or Paste Them
 
-**Option A: Browser Extension (Recommended)**
+**Option A: Import `.json` Cookie File (Recommended)**
 1. Log into [TikTok](https://www.tiktok.com) in Chrome, Edge, or Firefox.
-2. Open a cookie extension such as **Cookie-Editor** or **EditThisCookie** on `https://www.tiktok.com`.
-3. Click **Export** → **Export as JSON** (copies a JSON array `[{ "name": "...", "value": "..." }, ...]`).
-4. In the GenX71 AutoVJ Studio UI, open **Settings / Cookies**, paste the JSON array, and save.
+2. Export your cookies as JSON using a browser extension such as **Cookie-Editor** or **EditThisCookie** (or Playwright storage state).
+3. In the GenX71 AutoVJ Studio UI, open **Admin → TikTok Session Cookies**, then tap **Browse…** or drag & drop the `.json` file into the import dropzone (`POST /api/cookies/import`).
+4. The backend validates and sanitizes the file (max 2 MB, strict TikTok domain filtering, `sessionid` expiration check) and populates the cookie textarea automatically.
+   - Supported JSON formats: Cookie-Editor arrays (`[{ "name": "...", "value": "..." }]`), Playwright storage state (`{ "cookies": [...] }`), flat key/value objects (`{ "sessionid": "..." }`), and multi-site browser exports (non-TikTok cookies are automatically filtered out).
 
-**Option B: Raw Cookie Header String (DevTools)**
-1. Open `https://www.tiktok.com` → **F12 (DevTools)** → **Network** tab → click any request to `tiktok.com`.
-2. Copy the `cookie:` request header value (`sessionid=...; ttwid=...; msToken=...`).
-3. Paste that string directly into **Settings / Cookies** and save (the backend automatically parses `key=value; ...` strings for `.tiktok.com`).
+**Option B: Paste JSON or Raw Cookie Header Manually**
+1. Copy either exported JSON or the `cookie:` request header from DevTools (`F12` → **Network** → any `tiktok.com` request: `sessionid=...; ttwid=...; msToken=...`).
+2. Paste it into the **TikTok Session Cookies** textarea in **Admin** and click **Save & Validate Cookies** (`POST /api/cookies`).
 
-Check the **Cookie Health** indicator on the dashboard to confirm `healthy: true`.
+Check the **TikTok** status pill in the header to confirm `TikTok: Ready` (`healthy: true`).
 
-> **Tip:** Keep **Auto Publish** (`auto_publish`) set to `false` initially so uploads land in your **TikTok Drafts** for review before switching to direct publishing.
+> **Tip:** Keep **Auto-Publish Directly** (`auto_publish`) unchecked initially so uploads land in your **TikTok Drafts** for review before switching to direct publishing.
 
 ---
 
@@ -54,6 +54,11 @@ From the Studio UI (or `POST /api/generate`), you can:
     - **Pre-1988 (Vinyl era):** 75% chance of `vinyl` and 25% chance of `retro` (Audiophile Card)
 - **Force Wildcard:** Override the default 25% wildcard chance to pick a Top 21–40 hidden gem.
 - **Publish or Render Only:** Preview the rendered 1080×1920 MP4 directly in the UI (`/output/<filename>.mp4`) before posting to TikTok.
+
+### What Every Rendered Video Includes
+- **35–45s Intelligent Audio Clip:** Sources full tracks via `yt-dlp` (with Deezer/iTunes preview fallback padded to ≥30s) and boundary-clips the highest-energy 35–45s hook (always ≥30s and under TikTok's 60s limit).
+- **3 Fading Track Trivia Facts:** Displays 3 curated trivia facts per track (covering the entire built-in catalog, with automatic Wikipedia/fallback lookup and SQLite caching for custom tracks) fading smoothly in and out between 2s after start and 2s before end.
+- **Animated Spin-Fade Watermark:** The **Seany GenX** logo spins and scales in at random non-overlapping TikTok safe-zone positions, holds, and fades out smoothly over 3 seconds (opacity controlled by `watermark_opacity`).
 
 ---
 
