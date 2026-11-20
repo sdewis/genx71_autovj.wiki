@@ -23,6 +23,12 @@ cd genx71_autovj
 docker compose up -d --build
 ```
 
+> **Note (`permission denied` on `docker.sock`):** If you see `permission denied while trying to connect to the docker API`, either run with `sudo docker compose up -d --build` or add your user to the `docker` group:
+> ```bash
+> sudo usermod -aG docker $USER
+> newgrp docker
+> ```
+
 This builds the image with Python 3.12, `ffmpeg`, DejaVu/Liberation fonts, and Playwright Chromium, then starts the FastAPI server + 24/7 APScheduler daemon on port `8710`.
 
 ### 3. Verify it is running
