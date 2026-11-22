@@ -96,11 +96,15 @@ The background `APScheduler` daemon runs automatically inside the server/contain
 
 ---
 
-## 7. Catalog, Blacklist & Deduplication
+## 7. Charts Catalog, Load New Items, Blacklist & Deduplication
 
+- **✨ Load New Items & Page Shifting:** Click **✨ Load New Items** on the **Charts** tab (`POST /api/tracks/load-new?count=25`) to pull **25 fresh, deduplicated 1978–1996 UK/US chart singles** directly into **Page 1**:
+  - **Page Shifting:** Each load creates a new batch at **Page 1**, automatically pushing the previous Page 1 to **Page 2**, Page 2 to **Page 3**, and so on. Use the Prev / Next or numbered page buttons (`GET /api/tracks?page=<n>`) to browse earlier batches.
+  - **Hybrid Sourcing:** Fetches real historical UK Top 10 and US Billboard Year-End Hot 100 singles from the public English Wikipedia API first, automatically topping up or falling back to an expanded built-in curated GenX pool if offline or rate-limited.
+  - **Global Search:** Typing in the Charts search box (`GET /api/tracks?q=...`) searches across **all pages**, regardless of which page a track has been shifted to.
 - **Deduplication:** Once a track is rendered, queued, drafted, or posted, it is recorded in `posts` and excluded from future automatic picks. Deleting a render in **History** unlocks the track again.
-- **Add Tracks:** Add custom 1978–1996 hits via the **Charts** tab or `POST /api/tracks`.
-- **Blacklist:** Block specific artists or artist+title combinations via the UI or `POST /api/blacklist`.
+- **Add Tracks:** Add custom 1978–1996 hits via the **Charts** tab (`+ Add Custom GenX Track`) or `POST /api/tracks` — custom tracks are added directly into the current **Page 1**.
+- **Blacklist:** Block specific artists or artist+title combinations via the UI or `POST /api/blacklist`. Blacklisted tracks are also excluded from future **Load New Items** batches.
 
 ---
 
