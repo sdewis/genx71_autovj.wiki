@@ -1,6 +1,6 @@
 # Installation
 
-GenX71 AutoVJ can be run via **Docker Compose** (recommended) or natively on **Linux (Ubuntu/Kubuntu)**.
+GenX71 AutoVJ can be run via **Docker Compose** (recommended, including the optional CPU-only `tts-worker` sidecar) or natively on **Linux (Ubuntu/Kubuntu)**.
 
 ---
 
@@ -17,7 +17,17 @@ git clone https://github.com/sdewis/genx71_autovj.git
 cd genx71_autovj
 ```
 
-### 2. Start the container
+### 2. Start the stack with `./start.sh` (Recommended)
+
+`./start.sh` inspects both containers (`genx71-autovj` and `tts-worker`), rebuilds only what actually changed, and starts or restarts the stack cleanly:
+
+```bash
+./start.sh            # Detect rebuild needs, build only what changed, and start/restart
+./start.sh --check    # Dry-run check only (no build or restart)
+./start.sh --pull     # git pull, rebuild if needed, and restart
+```
+
+Or run Docker Compose directly:
 
 ```bash
 docker compose up -d --build
@@ -29,7 +39,9 @@ docker compose up -d --build
 > newgrp docker
 > ```
 
-This builds the image with Python 3.12, `ffmpeg`, DejaVu/Liberation fonts, and Playwright Chromium, then starts the FastAPI server + 24/7 APScheduler daemon on port `8710`.
+This builds:
+- **`genx71-autovj`** (port `8710`): Python 3.12, `ffmpeg`, DejaVu/Liberation fonts, Playwright Chromium (used for both the **Style Pack renderer** and stealth TikTok uploads), FastAPI server, and the 24/7 APScheduler daemon.
+- **`tts-worker`** (internal port `8711`): CPU-only Coqui XTTS-v2 voice cloning sidecar for Regional UK & US DJ voice hooks.
 
 ### 3. Verify it is running
 
@@ -44,13 +56,14 @@ Once healthy, open:
 
 ### Persistent Volumes
 
-`docker-compose.yml` mounts three host directories so your data survives container rebuilds:
+`docker-compose.yml` mounts host directories so your data, rendered videos, voice profiles, and downloaded XTTS models survive container rebuilds:
 
 | Host Path | Container Path | Purpose |
 | :--- | :--- | :--- |
-| `./data` | `/app/data` | SQLite database (`autovj.db`), settings, TikTok cookies, post history |
+| `./data` | `/app/data` | SQLite database (`autovj.db`), settings, TikTok cookies, post history, uploaded UK/US voice samples |
 | `./output` | `/app/output` | Rendered 1080×1920 MP4 videos |
-| `./cache` | `/app/cache` | Cached audio previews (`cache/audio`) & single artwork (`cache/artwork`) |
+| `./cache` | `/app/cache` | Cached audio clips (`cache/audio`), single artwork (`cache/artwork`), and synthesized TTS clips (`cache/tts`) |
+| `tts_models` (named volume) | `/root/.local/share/tts` | Cached Coqui XTTS-v2 model weights |
 
 ### Environment Variables
 
@@ -60,6 +73,7 @@ You can override defaults when running `docker compose` (or in a `.env` file nex
 | :--- | :--- | :--- |
 | `PORT` | `8710` | Host port mapped to container port `8710` |
 | `TZ` | `Europe/London` | Timezone used by the 24/7 scheduler (`daily_post_times`) |
+| `TTS_WORKER_URL` | `http://tts-worker:8711` | URL for the XTTS-v2 voice-cloning sidecar |
 
 Example with custom timezone and port:
 
@@ -70,8 +84,7 @@ TZ=America/New_York PORT=9000 docker compose up -d
 ### Updating
 
 ```bash
-git pull
-docker compose up -d --build
+./start.sh --pull
 ```
 
 ---
